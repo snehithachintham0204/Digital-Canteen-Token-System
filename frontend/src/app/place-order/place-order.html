@@ -5,7 +5,8 @@
     <p>Digital Canteen Token System</p>
   </header>
 
-  <section class="student-card">
+  <!-- Student Details -->
+  <section class="student-card" *ngIf="tokenNumber === null">
     <h2>Student Details</h2>
     <p>Enter your details before placing your order.</p>
 
@@ -66,19 +67,28 @@
     </div>
   </section>
 
+  <!-- Loading Message -->
   <div *ngIf="loading" class="message">
     Loading menu...
   </div>
 
+  <!-- Error Message -->
   <div *ngIf="errorMessage" class="error-message" role="alert">
     {{ errorMessage }}
   </div>
 
-  <div *ngIf="successMessage" class="success-message" role="status">
+  <!-- Success Message -->
+  <div *ngIf="successMessage && tokenNumber === null"
+       class="success-message"
+       role="status">
     {{ successMessage }}
   </div>
 
-  <section *ngIf="!loading && tokenNumber === null" class="menu-section">
+  <!-- Food Menu -->
+  <section
+    *ngIf="!loading && tokenNumber === null"
+    class="menu-section"
+  >
     <h2>Choose Your Food</h2>
 
     <div class="category-tabs">
@@ -92,7 +102,9 @@
       </button>
     </div>
 
-    <h3 class="selected-category">{{ selectedCategory }}</h3>
+    <h3 class="selected-category">
+      {{ selectedCategory }}
+    </h3>
 
     <div class="food-grid">
       <div
@@ -123,14 +135,21 @@
     </p>
   </section>
 
-  <section *ngIf="tokenNumber === null" class="cart-card">
+  <!-- Shopping Cart -->
+  <section
+    *ngIf="tokenNumber === null"
+    class="cart-card"
+  >
     <h2>Your Cart</h2>
 
     <p *ngIf="cart.length === 0" class="empty-cart">
       Your cart is empty. Add food items to continue.
     </p>
 
-    <div class="cart-item" *ngFor="let item of cart">
+    <div
+      class="cart-item"
+      *ngFor="let item of cart"
+    >
       <div class="cart-food">
         <strong>{{ item.food.name }}</strong>
         <span>₹{{ item.food.price }} each</span>
@@ -141,7 +160,9 @@
           type="button"
           aria-label="Decrease quantity"
           (click)="decreaseQuantity(item)"
-        >−</button>
+        >
+          −
+        </button>
 
         <span>{{ item.quantity }}</span>
 
@@ -149,10 +170,14 @@
           type="button"
           aria-label="Increase quantity"
           (click)="increaseQuantity(item)"
-        >+</button>
+        >
+          +
+        </button>
       </div>
 
-      <strong>₹{{ item.food.price * item.quantity }}</strong>
+      <strong>
+        ₹{{ item.food.price * item.quantity }}
+      </strong>
 
       <button
         type="button"
@@ -178,13 +203,98 @@
     </button>
   </section>
 
-  <section *ngIf="tokenNumber !== null" class="token-card">
+  <!-- Order Confirmation and Receipt -->
+  <section
+    *ngIf="tokenNumber !== null"
+    class="token-card"
+  >
     <h2>Order Placed Successfully!</h2>
 
     <p>Your digital token number is</p>
-    <div class="token-number">{{ tokenNumber }}</div>
+
+    <div class="token-number">
+      {{ tokenNumber }}
+    </div>
 
     <p>Please show your token at the canteen counter.</p>
+
+    <!-- Complete Order Details -->
+    <div
+      class="receipt-details"
+      *ngIf="orderDetails as order"
+    >
+      <hr />
+
+      <h3>Order Receipt</h3>
+
+      <div class="receipt-info">
+        <p>
+          <strong>Order ID:</strong>
+          {{ order.id }}
+        </p>
+
+        <p>
+          <strong>Student Name:</strong>
+          {{ order.studentName }}
+        </p>
+
+        <p>
+          <strong>Branch:</strong>
+          {{ order.branch }}
+        </p>
+
+        <p>
+          <strong>Year:</strong>
+          {{ order.year }}
+        </p>
+
+        <p>
+          <strong>Roll Number:</strong>
+          {{ order.rollNumber }}
+        </p>
+
+        <p *ngIf="order.createdAt">
+          <strong>Order Date:</strong>
+          {{ order.createdAt | date:'medium' }}
+        </p>
+
+        <p>
+          <strong>Order Status:</strong>
+          {{ order.status }}
+        </p>
+      </div>
+
+      <hr />
+
+      <h3>Items Ordered</h3>
+
+      <div
+        class="ordered-item"
+        *ngFor="let item of order.items"
+      >
+        <div class="ordered-item-info">
+          <strong>{{ item.item }}</strong>
+          <span>
+            ₹{{ item.price }} × {{ item.quantity }}
+          </span>
+        </div>
+
+        <strong>
+          ₹{{ item.subtotal }}
+        </strong>
+      </div>
+
+      <hr />
+
+      <div class="receipt-total">
+        <span>Total Amount</span>
+        <strong>₹{{ order.total }}</strong>
+      </div>
+    </div>
+
+    <p *ngIf="!orderDetails" class="message">
+      Order was placed, but receipt details could not be loaded.
+    </p>
 
     <button
       type="button"
